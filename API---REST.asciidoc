@@ -1,321 +1,166 @@
-Operations for Accesses management
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+== Operations on User Space
 
+The User Space can be addressed via URLs with any path not starting with `*/@*`
 
+=== Put
 [options="header",cols="20,80"]
 |=======================================================================================
-| Operation         | *Yaks.createAccess(path, cacheSize)*
-| Description | 
-Creates an Access with a scope path and a cache with the specified size (in bytes).
-An Access id will be created by Yaks and returned as a cookie.
-| URL               | `*/yaks/access?path=[string]&cacheSize=[int]*`
-| Method            | *POST*
-| Headers           | _None_
-| Body              | _None_
-| Success Responses a| 
-- *201 (created)*: the Access is created with an identifier '*id*'
-  * with headers:
-    ** `Location: id`
-    ** `Set-Cookie: is.yaks.access=id`
-| Error Responses a|
-- *507 (Insufficient Storage)*: if requested cacheSize is too large
-- *403 (Forbidden)*: if access to the path is forbidden
-- *400 (Bad Request)*: if error in query parameters
-|=======================================================================================
+| Operation         | *put(path, value)*
+| Description a| 
+    - Causes the notification of all _subscriptions_ whose selector matches the givent *path* (in URL), and
 
-[options="header",cols="20,80"]
-|=======================================================================================
-| Operation         | *Yaks.createAccess(id, path, cacheSize)*
-| Description | 
-Creates an Access with the specified id, with a scope path and a cache with the specified size (in bytes).
-If not already existing, the access will be created by Yaks and the id returned as a cookie.
-If already existing, the id of the existing Access will be returned
-| URL               | `*/yaks/access/id?path=[string]&cacheSize=[int]*`
+    - Stores the tuple _{<path,value>}_ on all _storages_ in YAKS whose _selector_ matches *path*
+| URL               | `*/path*`
 | Method            | *PUT*
 | Headers           | _None_
-| Body              | _None_
-| Success Responses a| 
-- *201 (created)*: the Access is created with an identifier '*id*'
-  * with headers:
-    ** `Location: .`
-    ** `Set-Cookie: is.yaks.access=id`
-- *200 (Ok)*: in case the Access was already existing
-  * with headers:
-    ** `Set-Cookie: is.yaks.access=id`
-| Error Responses a|
-- *507 (Insufficient Storage)*: if requested cacheSize is too large
-- *403 (Forbidden)*: if access to the path is forbidden
-- *400 (Bad Request)*: if error in query parameters
-|=======================================================================================
-
-[options="header",cols="20,80"]
-|=======================================================================================
-| Operation         | *Yaks.getAccess()*
-| Description | 
-Returns list of existing Access identifiers.
-| URL               | `*/yaks/access*`
-| Method            | *GET*
-| Headers           | _None_
-| Body              | _None_
-| Success Responses a| 
-- *200 (Ok)*:
-  * with body: the list of Access identifiers (Json format)
-| Error Responses a| _None_
-|=======================================================================================
-
-[options="header",cols="20,80"]
-|=======================================================================================
-| Operation         | *Yaks.getAccess(id)*
-| Description | 
-Returns the information details about the Access with identifier `*id*` (if exists)
-| URL               | `*/yaks/access/id*`
-| Method            | *GET*
-| Headers           | _None_
-| Body              | _None_
-| Success Responses a| 
-- *200 (Ok)*:
-  * with body: Access details (Json format)
-  * with headers:
-    ** `Set-Cookie: is.yaks.access=id`
-| Error Responses a|
-- *404 (Not Found)*: if no Access with such id exists
-|=======================================================================================
-
-[options="header",cols="20,80"]
-|=======================================================================================
-| Operation         | *Access.dispose()*
-| Description | 
-Disposes an Access, removing its associated cache
-| URL               | `*/yaks/access/id*`
-| Method            | *DELETE*
-| Headers           | _None_
-| Body              | _None_
-| Success Responses a| 
-- *204 (No Content)*: if dispose succeed
-| Error Responses a|
-- *404 (Not Found)*: if no Access with such id exists
-|=======================================================================================
-
-Operations for Storages management
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-[options="header",cols="20,80"]
-|=======================================================================================
-| Operation         | *Yaks.createStorage(path, options)*
-| Description | 
-Creates an Storage with a scope path and some options for its creation.
-A Storage id will be created by Yaks and returned as a cookie.
-| URL               | `*/yaks/storages?path=[string]&options1=[string]&option2=[string]...*`
-| Method            | *POST*
-| Headers           | _None_
-| Body              | _None_
-| Success Responses a| 
-- *201 (created)*: the Storage is created with an identifier '*id*'
-  * with headers:
-    ** `Location: id`
-    ** `Set-Cookie: is.yaks.storage=id`
-| Error Responses a|
-- *501 (Not implemented)*: if the storage type is unknown
-- *403 (Forbidden)*: if access to the path is forbidden
-- *400 (Bad Request)*: if error in query parameters
-|=======================================================================================
-
-[options="header",cols="20,80"]
-|=======================================================================================
-| Operation         | *Yaks.createStorage(id, path, options)*
-| Description | 
-Creates an Storage with the specified id, a scope path and some options for its creation.
-If not already existing, the Storage will be created by Yaks and the id returned as a cookie.
-If already existing, the id of the existing Storage will be returned
-| URL               | `*/yaks/storages/id?path=[string]&options1=[string]&option2=[string]...*`
-| Method            | *PUT*
-| Headers           | _None_
-| Body              | _None_
-| Success Responses a| 
-- *201 (created)*: the Storage is created with an identifier '*id*'
-  * with headers:
-    ** `Location: .`
-    ** `Set-Cookie: is.yaks.storage=id`
-- *200 (Ok)*: in case the Storage was already existing
-  * with headers:
-    ** `Set-Cookie: is.yaks.storage=id`
-| Error Responses a|
-- *501 (Not implemented)*: if the Storage type is unknown
-- *403 (Forbidden)*: if access to path is forbidden
-- *400 (Bad Request)*: if error in query parameters
-|=======================================================================================
-
-[options="header",cols="20,80"]
-|=======================================================================================
-| Operation         | *Yaks.getStorage()*
-| Description | 
-Returns list of existing Storage identifiers.
-| URL               | `*/yaks/storages*`
-| Method            | *GET*
-| Headers           | _None_
-| Body              | _None_
-| Success Responses a| 
-- *200 (Ok)*:
-  * with body: the list of Storage identifiers (Json format)
-| Error Responses a| _None_
-|=======================================================================================
-
-[options="header",cols="20,80"]
-|=======================================================================================
-| Operation         | *Yaks.getStorage(id)*
-| Description | 
-Returns the information details about the Storage with identifier `*id*` (if exists)
-| URL               | `*/yaks/storages/id*`
-| Method            | *GET*
-| Headers           | _None_
-| Body              | _None_
-| Success Responses a| 
-- *200 (Ok)*:
-  * with body: Storage details (Json format)
-  * with headers:
-    ** `Set-Cookie: is.yaks.storage=id`
-| Error Responses a|
-- *404 (Not Found)*: if no Storage with such id exists
-|=======================================================================================
-
-[options="header",cols="20,80"]
-|=======================================================================================
-| Operation         | *Storage.dispose()*
-| Description | 
-Disposes an Storage
-| URL               | `*/yaks/storages/id*`
-| Method            | *DELETE*
-| Headers           | _None_
-| Body              | _None_
-| Success Responses a| 
-- *204 (No Content)*: if dispose succeed
-| Error Responses a|
-- *404 (Not Found)*: if no Storage with such id exists
-|=======================================================================================
-
-Operations for Keys/Values management
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-[options="header",cols="20,80"]
-|=======================================================================================
-| Operation         | *Access.get(selector)*
-| Description | 
-Returns the list of Key/Value for which the key is matching the specified selector
-| URL               | `*/selector*`
-| Method            | *GET*
-| Headers           | `*Cookie: is.yaks.access=id*` (where `id` is the identifier of an existing Access)
-| Body              | _None_
-| Success Responses a| 
-- *200 (Ok)*:
-  * with body: a list of Key/Value (Json format)
-| Error Responses a|
-- *404 (Not Found)*: if no key matches the selector
-- *400 (Bad Request)*: if the Cookie `is.access.yaks=id` is not present in request headers
-- *412 (Precondition Failed)*: if no Access with specified `id` exists
-|=======================================================================================
-
-[options="header",cols="20,80"]
-|=======================================================================================
-| Operation         | *Access.put(selector, value)*
-| Description | 
-Set a new value to one or more key.
-If the selector does not contain wildcard (i.e. it's a key), the value is set to the key.
-If the selector contains wildcards, the value is set to each existing key matching the selector.
-| URL               | `*/selector*`
-| Method            | *PUT*
-| Headers           | `*Cookie: is.yaks.access=id*` (where `id` is the identifier of an existing Access)
 | Body              | the value (Json format)
 | Success Responses a| 
-- *204 (No Content)*: if put succeed
+    - *204 (No Content)*: if put succeed
 | Error Responses a|
-- *400 (Bad Request)*: if the Cookie `is.access.yaks=id` is not present in request headers
-- *412 (Precondition Failed)*: if no Access with specified `id` exists
+    - *400 (Bad Request)*: if the path is malformed.
 |=======================================================================================
 
+=== Update
 [options="header",cols="20,80"]
 |=======================================================================================
-| Operation         | *Access.putDelta(selector, deltaValue)*
+| Operation         | *update(path, deltaValue)*
 | Description | 
-Updates one or more values with a delta.
-If the selector does not contain wildcard (i.e. it's a key): if the key exists, its associated value is updated with the delta. Otherwise, the delta is set as the new value for the key.
-If the selector contains wildcards, the delta is applied to the value of each existing key matching the selector.
+    Allows to *put* a delta, thus avoiding to distribute the entire value.
 | URL               | `*/selector*`
 | Method            | *PATCH*
-| Headers           | `*Cookie: is.yaks.access=id*` (where `id` is the identifier of an existing Access)
-| Body              | the deltaValue (Json format)
-| Success Responses a| 
-- *204 (No Content)*: if putDelta succeed
-| Error Responses a|
-- *400 (Bad Request)*: if the Cookie `is.access.yaks=id` is not present in request headers
-- *412 (Precondition Failed)*: if no Access with specified `id` exists
-|=======================================================================================
-
-[options="header",cols="20,80"]
-|=======================================================================================
-| Operation         | *Access.remove(selector, value)*
-| Description | 
-Removes all key/value matching the selector.
-| URL               | `*/selector*`
-| Method            | *DELETES*
-| Headers           | `*Cookie: is.yaks.access=id*` (where `id` is the identifier of an existing Access)
-| Body              | _None_
-| Success Responses a| 
-- *204 (No Content)*: if remove succeed
-| Error Responses a|
-- *400 (Bad Request)*: if the Cookie `is.access.yaks=id` is not present in request headers
-- *412 (Precondition Failed)*: if no Access with specified `id` exists
-|=======================================================================================
-
-Operations for Subscriptions management
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-[options="header",cols="20,80"]
-|=======================================================================================
-| Operation         | *Access.subscribe(selector)*
-| Description | 
-Subscribes to the keys matching with the selector
-| URL               | `*/yaks/access/id/subs?selector=[string]*` (where `id` is an access identifier)
-| Method            | *POST*
 | Headers           | _None_
-| Body              | _None_
+| Body              | the delta value (Json format)
 | Success Responses a| 
-- *201 (Created)*: the subscription is created with an identifier '*id*'
-  * with headers:
-    ** `Location: id` (where `id` is the subscription identifier)
+    - *204 (No Content)*: if update succeed
 | Error Responses a|
-- *404 (Not Found)*: if no Access with specified `id` exists
+    - *400 (Bad Request)*: if the path is malformed.
 |=======================================================================================
 
+=== Remove
 [options="header",cols="20,80"]
 |=======================================================================================
-| Operation         | *Access.getSubscriptions()*
+| Operation         | *remove(path)*
 | Description | 
-Subscribes to the keys matching with the selector
-| URL               | `*/yaks/access/id/subs` (where `id` is an access identifier)
-| Method            | *GET*
-| Headers           | _None_
-| Body              | _None_
-| Success Responses a| 
-- *200 (Ok)*:
-  * with body: a list of subscription identifiers and the associated selectors (Json format) 
-| Error Responses a|
-- *404 (Not Found)*: if no Access with specified `id` exists
-|=======================================================================================
-
-
-[options="header",cols="20,80"]
-|=======================================================================================
-| Operation         | *Access.unsubscribe(selector)*
-| Description | 
-Removes a previously registered subscription with the specified selector.
-| URL               | `*/yaks/access/id/subs/id*`
-(where the first `id` is an access identifier and the second a subscription identifier)
+    Removes from all  Yaks's storages the tuple having the given *path* (in URL).
+| URL               | `*/path*`
 | Method            | *DELETE*
 | Headers           | _None_
 | Body              | _None_
 | Success Responses a| 
-- *204 (No Content)*: if subscription is removed
+    - *204 (No Content)*: in any case.
 | Error Responses a|
-- *404 (Not Found)*: if the Access or the subscription was not found
+    - *400 (Bad Request)*: if the path is malformed.
+|=======================================================================================
+
+=== Get
+[options="header",cols="20,80"]
+|=======================================================================================
+| Operation         | *get(selector)*
+| Description | 
+    Gets the set of tuples _{<path,value>}_ available in YAKS for which _path_
+    matches the given *selector* (in URL).
+| URL               | `*/selector*`
+| Method            | *GET*
+| Headers           | _None_
+| Body              | _None_
+| Success Responses a| 
+    - *200 (Ok)*:
+      * with body: a list of Key/Value (Json format). +
+        _Notice that is no matching key is found, the body will be empty._
+| Error Responses a|
+    - *400 (Bad Request)*: if the selector is malformed.
+|=======================================================================================
+
+=== Eval
+[options="header",cols="20,80"]
+|=======================================================================================
+| Operation         | *eval(selector)*
+| Description | 
+    Requests the evaluation of registered evals whose registration 
+    _path_ matches the given *selector* (in URL).
+| URL               | `*/selector*`
+| Method            | *GET*
+| Headers           | *"is.yaks.eval"*
+| Body              | _None_
+| Success Responses a| 
+    - *200 (Ok)*:
+      * with body: a list of Key/Value (Json format). +
+        _Notice that is no matching key is found, the body will be empty._
+| Error Responses a|
+    - *400 (Bad Request)*: if the selector is malformed.
+|=======================================================================================
+
+
+
+
+== Operations on Admin Space
+
+The Admin Space can be addressed with the same `PUT`, `GET` and `DELETE` HTTP requests than
+the User Space, but via URLs with paths starting with `*/@*`.
+
+The following paths can be used to administrate a Yaks service:
+
+[options="header",cols="10,90"]
+|=======================================================================================
+| Path                                | Authorized HTTP methods
+| `/@/<yaks>`                                      a|
+    - *GET*: returns informations on the Yaks service with identifier *_<yaks>_*. +
+      Notice that *_<yaks>_* can be `local`, meaning the request addresses the Yaks service
+      receiving this HTTP request. This is true for all paths below.
+| `/@/<yaks>/transport/zenoh`                      a|
+    - *GET*: returns configuration properties of the Zenoh transport configuration.
+| `/@/<yaks>/frontend/<feid>`                      a|
+    - *GET*: returns configuration properties of the frontend with identifier *_<feid>_*.
+    - *PUT*: add a frontend with identifier *_<feid>_* and configured with the properties
+      passed in the request body.
+    - *DELETE*: removed the frontend with identifier *_<feid>_*.
+| `/@/<yaks>/frontend/<feid>/session/<sid>`        a|
+    - *GET*: returns properties of the session with identifier *_<sid>_*.
+    - *DELETE*: force close the session with identifier *_<sid>_*.
+| `/@/<yaks>/frontend/<feid>/session/<sid>/ subscription/<subid>`        a|
+    - *GET*: returns the selector used by the subscription with identifier *_<subid>_*.
+| `/@/<yaks>/backend/<beid>`                       a|
+    - *GET*: returns configuration properties of the backend with identifier *_<beid>_*.
+    - *PUT*: add a backend with identifier *_<beid>_* and configured with the properties
+      passed in the request body.
+    - *DELETE*: removed the backend with identifier *_<beid>_*.
+| `/@/<yaks>/backend/<beid>/storage/<stid>`        a|
+    - *GET*: returns configuration properties of the storage with identifier *_<stid>_*.
+    - *PUT*: add a storage with identifier *_<stid>_* using the backend with identifier 
+             *_<beid>_* and configured with the properties passed in the request body.
+    - *DELETE*: removed the storage with identifier *_<stid>_*.
+| `/@/<yaks>/backend/auto/storage/<stid>`          a|
+    - *PUT*: add a storage with identifier *_<stid>_* using an automatically selected
+             backend and configured with the properties passed in the request body. +
+             The selected backend will be the one with the most compatible properties
+             wrt. the storage's properties. 
+|=======================================================================================
+
+[NOTE]
+====
+Note that `GET` requests with selectors can be addressed to the Admin Space to browse it. +
+See examples in the table below:
+====
+
+[options="header",cols="10,90"]
+|=======================================================================================
+| Path used for `GET`              | Result
+| `/@/<yaks>/**`                   |
+    All transports, frontends, backends, sessions and storages hosted by the Yaks service
+    with their associated properties.
+| `/@/<yaks>/frontend/*`                   |
+    All the frontends hosted by the Yaks service with their associated properties.
+| `/@/<yaks>/backend/*`                    |
+    All the backends hosted by the Yaks service with their associated properties.
+| `/@/<yaks>/frontend/<feid>/session/*`    |
+    All the sessions connected to the frontend *_<feid>_* of the Yaks service with
+    their associated properties.
+| `/@/<yaks>/frontend/\*/session/*`        |
+    All the sessions connected to the Yaks service with their associated properties.
+| `/@/<yaks>/backend/<beid>/storage/*`    |
+    All the storages hosted by the backend *_<beid>_* of the Yaks service with
+    their associated properties.
+| `/@/<yaks>/backend/\*/storage/*`        |
+    All the storages hosted by the Yaks service with their associated properties.
 |=======================================================================================
 
